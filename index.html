@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Doctor</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #eef; }
+    #chat-box { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: scroll; background: #fff; }
+    input, button { padding: 10px; margin-top: 10px; width: 80%; }
+  </style>
+</head>
+<body>
+  <h1>AI Doctor Chat</h1>
+  <div id="chat-box"></div>
+  <input id="input" type="text" placeholder="Enter symptoms or question">
+  <button onclick="send()">Send</button>
+
+  <script>
+    async function send() {
+      let userInput = document.getElementById("input").value;
+      let chatBox = document.getElementById("chat-box");
+      chatBox.innerHTML += `<p><strong>You:</strong> ${userInput}</p>`;
+
+      if (userInput.includes("fever") || userInput.includes("cough")) {
+        let symptoms = {
+          fever: userInput.includes("fever") ? 1 : 0,
+          cough: userInput.includes("cough") ? 1 : 0,
+          headache: userInput.includes("headache") ? 1 : 0,
+          body_pain: userInput.includes("body pain") ? 1 : 0
+        };
+        const res = await fetch("http://127.0.0.1:8000/diagnose", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(symptoms)
+        });
+        const data = await res.json();
+        chatBox.innerHTML += `<p><strong>AI Doctor:</strong> You may have <b>${data.diagnosis}</b></p>`;
+      } else {
+        const res = await fetch("http://127.0.0.1:8000/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: userInput })
+        });
+        const data = await res.json();
+        chatBox.innerHTML += `<p><strong>AI Doctor:</strong> ${data.response}</p>`;
+      }
+
+      document.getElementById("input").value = "";
+    }
+  </script>
+</body>
+</html>
